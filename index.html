@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Request Sender</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --primary-dark: #3f37c9;
+            --secondary: #f72585;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 650px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            pointer-events: none;
+            z-index: 0;
+            animation: shine 6s infinite linear;
+        }
+        
+        @keyframes shine {
+            0% {
+                transform: translateX(-200%) translateY(-200%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(200%) translateY(200%) rotate(45deg);
+            }
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            color: var(--primary-dark);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 2.2rem;
+            font-weight: 600;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: rgba(255,255,255,0.9);
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--dark);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+        }
+        
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+            font-family: inherit;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(67, 97, 238, 0.2);
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        .progress {
+            margin-top: 25px;
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .progress h3 {
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .progress h3 i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background-color: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+            border-radius: 6px;
+            transition: width 0.3s ease;
+            width: 0%;
+            position: relative;
+        }
+        
+        .progress-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.5) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            animation: shimmer 1.5s infinite;
+            transform: translateX(-100%);
+        }
+        
+        @keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        .status {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            color: var(--gray);
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--success);
+            background-color: white;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .result p {
+            margin: 10px 0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .success-icon, .error-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .success-icon {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        
+        .error-icon {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+        
+        .success {
+            border-left-color: var(--success);
+        }
+        
+        .error {
+            border-left-color: var(--danger);
+        }
+        
+        /* Add animation for button click */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(67, 97, 238, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="content">
+            <h1>API Request Sender</h1>
+            <div class="input-group">
+                <label for="requestCount">Number of requests to send:</label>
+                <input type="number" id="requestCount" min="1" value="1">
+            </div>
+            <button id="sendButton"><i class="fas fa-paper-plane"></i> Send Requests</button>
+            
+            <div class="progress" id="progressContainer">
+                <h3><i class="fas fa-spinner fa-spin"></i> Sending requests...</h3>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="status" id="statusText">0/0 completed</div>
+            </div>
+            
+            <div class="result" id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('sendButton').addEventListener('click', async function() {
+            const requestCount = parseInt(document.getElementById('requestCount').value);
+            if (requestCount < 1) {
+                alert('Please enter a valid number of requests (minimum 1)');
+                return;
+            }
+            
+            // Add animation to button on click
+            this.style.animation = 'pulse 1s';
+            setTimeout(() => {
+                this.style.animation = '';
+            }, 1000);
+            
+            // Reset UI
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const statusText = document.getElementById('statusText');
+            const resultDiv = document.getElementById('result');
+            
+            progressContainer.style.display = 'block';
+            resultDiv.style.display = 'none';
+            progressBar.style.width = '0%';
+            statusText.textContent = `0/${requestCount} completed`;
+            
+            let completedCount = 0;
+            let successCount = 0;
+            let failCount = 0;
+            
+            // Disable the button during processing
+            this.disabled = true;
+            
+            const payload = {
+                "fullName": "Easy Skill",
+                "email": "easyskill@gmail.com",
+                "time": "5-6",
+                "whatsAppNumber": "9876444333",
+                "branch": "vesu"
+            };
+            
+            // Function to update progress
+            function updateProgress() {
+                completedCount++;
+                const percentage = (completedCount / requestCount) * 100;
+                progressBar.style.width = `${percentage}%`;
+                statusText.textContent = `${completedCount}/${requestCount} completed (${percentage.toFixed(0)}%)`;
+                
+                // If all requests are completed, show results
+                if (completedCount === requestCount) {
+                    const resultClass = failCount > 0 ? 'error' : 'success';
+                    
+                    resultDiv.innerHTML = `
+                        <h3>${failCount === 0 ? 'All Requests Successful! 🎉' : 'Requests Completed'}</h3>
+                        <p><span class="success-icon"><i class="fas fa-check"></i></span> <strong>${successCount}</strong> successful requests</p>
+                        ${failCount > 0 ? `<p><span class="error-icon"><i class="fas fa-times"></i></span> <strong>${failCount}</strong> failed requests</p>` : ''}
+                    `;
+                    
+                    resultDiv.className = `result ${resultClass}`;
+                    resultDiv.style.display = 'block';
+                    
+                    // Add animation to the send button
+                    const sendButton = document.getElementById('sendButton');
+                    sendButton.disabled = false;
+                    sendButton.innerHTML = '<i class="fas fa-check-circle"></i> Done';
+                    
+                    // Reset button after 3 seconds
+                    setTimeout(() => {
+                        sendButton.innerHTML = '<i class="fas fa-paper-plane"></i> Send Requests';
+                    }, 3000);
+                }
+            }
+            
+            // Create an array of promises for all requests
+            const requests = [];
+            for (let i = 0; i < requestCount; i++) {
+                const promise = fetch('https://easyskill.in:8000/book', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                })
+                .then(response => {
+                    if (response.ok) {
+                        successCount++;
+                    } else {
+                        failCount++;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    failCount++;
+                })
+                .finally(updateProgress);
+                
+                requests.push(promise);
+            }
+            
+            // No need to await here as we're handling completion in the updateProgress function
+            // This makes the requests run in parallel
+        });
+    </script>
+</body>
+</html>
